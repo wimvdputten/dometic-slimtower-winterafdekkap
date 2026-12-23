@@ -1,7 +1,8 @@
 """Dometic LS 230 winter cover (289055900). All sizes in mm.
 
 Origin: bottom left corner seen from the inner face, outer face on the print bed (z = 0).
-All values are measured from product photos and scaled to WIDTH: verify on the grille.
+WIDTH and HEIGHT are catalogue values. All other values are measured from product
+photos: verify on the grille.
 """
 from pathlib import Path
 
@@ -12,30 +13,30 @@ from build123d import (
 
 OUT = Path(__file__).parent
 
-WIDTH = 353.6
-HEIGHT = 276
+WIDTH = 360
+HEIGHT = 290
 THICKNESS = 2
 RIM = dict(thickness=2, height=6)       # height above the plate
-RIB = dict(thickness=1.5, height=3, x=180, y=131)
+RIB = dict(thickness=1.5, height=3, x=183, y=137.5)
 
-# Left edge, bottom to top: lock notch between y = 205 and y = 257
+# Left edge, bottom to top: lock notch between y = 215 and y = 270
 OUTLINE = [
     (2, 0), (WIDTH, 0), (WIDTH, HEIGHT), (0, HEIGHT),
-    (0, 257), (22, 257), (22, 205), (0, 205),
-    (0, 60), (7, 60), (7, 20), (2, 20),
+    (0, 270), (22, 270), (22, 215), (0, 215),
+    (0, 63), (7, 63), (7, 21), (2, 21),
 ]
 
 # x, y of the lower left corner, then width, height
 SLOTS = [
-    (41, 229, 121, 21),
-    (198, 228, 132, 22),
-    (45, 14.5, 96, 23),
-    (224, 19, 106, 22),
+    (42, 240.5, 123, 22),
+    (201.5, 239.5, 134.5, 23),
+    (46, 15, 97.5, 24),
+    (228, 20, 108, 23),
 ]
 SLOT_RADIUS = 2
 
 # Pocket in the outer face, open at the bottom edge
-POCKET = dict(x=160.5, width=41.5, height=65, wall=2)
+POCKET = dict(x=163.5, width=42, height=68, wall=2)
 
 MIN = (Align.MIN, Align.MIN)
 TOTAL = THICKNESS + RIM["height"]

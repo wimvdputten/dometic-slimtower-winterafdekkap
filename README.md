@@ -26,6 +26,6 @@ The hole positions come from a product photo. Measure your grille first.
 
 ## LS 230 cover
 
-[`ls230/`](ls230/) holds a model of Dometic part 289055900 for the LS 230 grille. All its dimensions are estimates from product photos.
+[`ls230/`](ls230/) holds a model of Dometic part 289055900 for the LS 230 grille. The outline of 360 x 290 mm is a catalogue value. The other dimensions are estimates from product photos.
 
 Viewer: https://wimvdputten.github.io/dometic-slimtower-winterafdekkap/ls230/
