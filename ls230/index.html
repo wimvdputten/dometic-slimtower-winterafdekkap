@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Printable winter cover for the Dometic LS 230 grille</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f4f5f7; --fg: #1c1f24; --muted: #5c6470; --card: #fff; --line: #d9dde3; --accent: #0b6bcb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #15181c; --fg: #e8eaed; --muted: #9aa3af; --card: #1e2227; --line: #323841; --accent: #6db3ff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 8px; }
+  h2 { font-size: 1.15rem; margin: 32px 0 8px; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); }
+  #viewer { width: 100%; aspect-ratio: 16 / 9; min-height: 280px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; touch-action: none; }
+  #viewer canvas { display: block; }
+  table { border-collapse: collapse; width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: 0; }
+  td:last-child, th:last-child { white-space: nowrap; }
+  a { color: var(--accent); }
+  .warn { border-left: 4px solid #c62828; background: var(--card); padding: 12px 16px; border-radius: 4px; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<main>
+  <h1>Printable winter cover for the Dometic LS 230 grille</h1>
+  <p class="muted">Unofficial model of part 289055900, 353.6 x 276 x 8 mm. Drag to rotate, scroll to zoom. <a href="../">SlimTower cover</a></p>
+  <div id="viewer"></div>
+
+  <h2>Verify before you print</h2>
+  <p class="warn">All dimensions are estimates from product photos. The plate goes inside the grille frame, where a few millimetres decide the fit. Measure the inner frame of your grille and change the values at the top of <a href="cover.py">cover.py</a>.</p>
+  <table>
+    <tr><th>Dimension</th><th>Model value</th></tr>
+    <tr><td>Width x height</td><td>353.6 x 276 mm</td></tr>
+    <tr><td>Plate thickness</td><td>2 mm</td></tr>
+    <tr><td>Rim height above the plate</td><td>6 mm</td></tr>
+    <tr><td>Lock notch in the side</td><td>22 x 52 mm, 19 mm from the top</td></tr>
+    <tr><td>Pocket at the bottom edge</td><td>41.5 x 65 mm</td></tr>
+  </table>
+  <p class="muted">The model omits the latch hook at the bottom corner.</p>
+
+  <h2>Downloads</h2>
+  <p><a href="cover.stl" download>STL</a> · <a href="cover.step" download>STEP</a></p>
+
+  <h2>Print</h2>
+  <ol>
+    <li>Put the flat outer face on the bed. The pocket prints as a 37 mm bridge.</li>
+    <li>Use ASA or PETG.</li>
+  </ol>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+
+const el = document.getElementById('viewer');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+el.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 1, 5000);
+camera.up.set(0, 1, 0);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x556070, 1.6));
+const key = new THREE.DirectionalLight(0xffffff, 1.8);
+key.position.set(-200, 300, 400);
+camera.add(key);
+scene.add(camera);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+new STLLoader().load('cover.stl', (geometry) => {
+  geometry.computeVertexNormals();
+  geometry.computeBoundingBox();
+  const centre = geometry.boundingBox.getCenter(new THREE.Vector3());
+  geometry.translate(-centre.x, -centre.y, -centre.z);
+  scene.add(new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: 0x4aa3e0, roughness: 0.65, metalness: 0.05 })));
+  const size = geometry.boundingBox.getSize(new THREE.Vector3()).length();
+  camera.position.set(0.5 * size, -0.4 * size, 1.1 * size);
+  controls.update();
+});
+
+function resize() {
+  const { clientWidth: w, clientHeight: h } = el;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(el);
+resize();
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+</script>
+</body>
+</html>
