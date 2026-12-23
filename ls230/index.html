@@ -18,6 +18,9 @@
   .muted { color: var(--muted); }
   #viewer { width: 100%; aspect-ratio: 16 / 9; min-height: 280px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; touch-action: none; }
   #viewer canvas { display: block; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 8px; }
+  button { font: inherit; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--fg); cursor: pointer; }
+  button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
   table { border-collapse: collapse; width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
   th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); }
   tr:last-child td { border-bottom: 0; }
@@ -36,6 +39,15 @@
 <main>
   <h1>Printable winter cover for the Dometic LS 230 grille</h1>
   <p class="muted">Unofficial model of part 289055900, 360 x 290 x 8 mm. Drag to rotate, scroll to zoom. <a href="../">SlimTower cover</a></p>
+  <div class="tabs" id="tabs">
+    <button data-file="cover.stl" aria-pressed="true">Full cover</button>
+    <button data-file="cover-quarter-top-left.stl" aria-pressed="false">Top left</button>
+    <button data-file="cover-quarter-top-right.stl" aria-pressed="false">Top right</button>
+    <button data-file="cover-quarter-bottom-left.stl" aria-pressed="false">Bottom left</button>
+    <button data-file="cover-quarter-bottom-right.stl" aria-pressed="false">Bottom right</button>
+    <button data-file="strap-vertical.stl" aria-pressed="false">Vertical strap</button>
+    <button data-file="strap-horizontal.stl" aria-pressed="false">Horizontal strap</button>
+  </div>
   <div id="viewer"></div>
 
   <h2>Verify before you print</h2>
@@ -51,12 +63,22 @@
   <p class="muted">The model omits the latch hook at the bottom corner.</p>
 
   <h2>Downloads</h2>
-  <p><a href="cover.stl" download>STL</a> · <a href="cover.step" download>STEP</a></p>
+  <table>
+    <tr><th>Part</th><th>Files</th></tr>
+    <tr><td>Full cover, 360 x 290 mm bed</td><td><a href="cover.stl" download>STL</a> · <a href="cover.step" download>STEP</a></td></tr>
+    <tr><td>Quarter top left, 180 x 145 mm</td><td><a href="cover-quarter-top-left.stl" download>STL</a> · <a href="cover-quarter-top-left.step" download>STEP</a></td></tr>
+    <tr><td>Quarter top right, 180 x 145 mm</td><td><a href="cover-quarter-top-right.stl" download>STL</a> · <a href="cover-quarter-top-right.step" download>STEP</a></td></tr>
+    <tr><td>Quarter bottom left, 180 x 145 mm</td><td><a href="cover-quarter-bottom-left.stl" download>STL</a> · <a href="cover-quarter-bottom-left.step" download>STEP</a></td></tr>
+    <tr><td>Quarter bottom right, 180 x 145 mm</td><td><a href="cover-quarter-bottom-right.stl" download>STL</a> · <a href="cover-quarter-bottom-right.step" download>STEP</a></td></tr>
+    <tr><td>Vertical strap, 30 x 212 x 3 mm</td><td><a href="strap-vertical.stl" download>STL</a> · <a href="strap-vertical.step" download>STEP</a></td></tr>
+    <tr><td>Horizontal strap, 155 x 30 x 3 mm, print 2</td><td><a href="strap-horizontal.stl" download>STL</a> · <a href="strap-horizontal.step" download>STEP</a></td></tr>
+  </table>
 
   <h2>Print</h2>
   <ol>
     <li>Put the flat outer face on the bed. The pocket prints as a 38 mm bridge.</li>
     <li>Use ASA or PETG.</li>
+    <li>For the quarters: glue the seams. Glue the vertical strap over the vertical seam on the inner face, above the pocket. Glue one horizontal strap on each side of it over the horizontal seam.</li>
   </ol>
 </main>
 
@@ -82,16 +104,34 @@ scene.add(camera);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 
-new STLLoader().load('cover.stl', (geometry) => {
-  geometry.computeVertexNormals();
-  geometry.computeBoundingBox();
-  const centre = geometry.boundingBox.getCenter(new THREE.Vector3());
-  geometry.translate(-centre.x, -centre.y, -centre.z);
-  scene.add(new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: 0x4aa3e0, roughness: 0.65, metalness: 0.05 })));
-  const size = geometry.boundingBox.getSize(new THREE.Vector3()).length();
-  camera.position.set(0.5 * size, -0.4 * size, 1.1 * size);
-  controls.update();
+const material = new THREE.MeshStandardMaterial({ color: 0x4aa3e0, roughness: 0.65, metalness: 0.05 });
+const loader = new STLLoader();
+let mesh;
+
+function show(file) {
+  loader.load(file, (geometry) => {
+    if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); }
+    geometry.computeVertexNormals();
+    geometry.computeBoundingBox();
+    const centre = geometry.boundingBox.getCenter(new THREE.Vector3());
+    geometry.translate(-centre.x, -centre.y, -centre.z);
+    mesh = new THREE.Mesh(geometry, material);
+    scene.add(mesh);
+    const size = geometry.boundingBox.getSize(new THREE.Vector3()).length();
+    camera.position.set(0.5 * size, -0.4 * size, 1.1 * size);
+    controls.target.set(0, 0, 0);
+    controls.update();
+  });
+}
+
+document.getElementById('tabs').addEventListener('click', (event) => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  for (const b of event.currentTarget.children) b.setAttribute('aria-pressed', String(b === button));
+  show(button.dataset.file);
 });
+
+show('cover.stl');
 
 function resize() {
   const { clientWidth: w, clientHeight: h } = el;
